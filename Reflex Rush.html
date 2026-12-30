@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reflex Rush - Daily Brain & Speed Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        body {
+            background-color: #090d16;
+            color: #f8fafc;
+            overscroll-behavior: none;
+        }
+        .neon-text-blue {
+            text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+        }
+        .neon-text-green {
+            text-shadow: 0 0 14px rgba(52, 211, 153, 0.8);
+        }
+        .neon-border-blue {
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+        }
+        .neon-border-green {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+        .neon-border-red {
+            box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+        }
+        .grid-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .grid-btn:active {
+            transform: scale(0.92);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake {
+            animation: shake 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 select-none">
+
+    <!-- Main App Container -->
+    <div class="w-full max-w-md flex flex-col gap-4 flex-1">
+
+        <!-- Header & Best Scores -->
+        <header class="flex flex-col gap-3 pt-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-black tracking-tight text-white leading-none">REFLEX <span class="text-sky-400 neon-text-blue">RUSH</span></h1>
+                        <p class="text-[11px] text-slate-400 font-medium tracking-wide uppercase">Daily Speed Challenge</p>
+                    </div>
+                </div>
+                <button id="shareBtn" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 flex items-center gap-1.5 transition active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    Share
+                </button>
+            </div>
+
+            <!-- Best Score Badges -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Color Tap Best</p>
+                        <p id="bestColorScore" class="text-lg font-extrabold text-sky-400">-- ms</p>
+                    </div>
+                    <span class="text-xl">⚡</span>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Number Rush Best</p>
+                        <p id="bestNumberScore" class="text-lg font-extrabold text-emerald-400">-- s</p>
+                    </div>
+                    <span class="text-xl">🔢</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mode Selector Tabs -->
+        <nav class="bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-1">
+            <button id="tabColor" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md">
+                ⚡ Color Tap
+            </button>
+            <button id="tabNumber" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white">
+                🔢 Number Rush
+            </button>
+        </nav>
+
+        <!-- MODE 1: COLOR TAP -->
+        <main id="modeColor" class="flex-1 flex flex-col gap-3 animate-fade-in">
+            <div id="colorPad" class="flex-1 min-h-[340px] rounded-3xl bg-sky-600 border-2 border-sky-400 neon-border-blue flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors duration-100">
+                <div id="colorIcon" class="text-5xl mb-3">👆</div>
+                <h2 id="colorTitle" class="text-3xl font-black text-white tracking-tight mb-2">Tap to Start</h2>
+                <p id="colorSub" class="text-sky-100 text-sm font-medium max-w-[240px]">Wait for the screen to turn bright green, then tap as fast as you can!</p>
+                <div id="colorRankBadge" class="hidden mt-4 px-4 py-1.5 rounded-full bg-slate-950/60 border border-white/20 text-xs font-extrabold uppercase tracking-wider text-white"></div>
+            </div>
+            <p class="text-center text-xs text-slate-500">Tap anywhere on the colored pad above to react.</p>
+        </main>
+
+        <!-- MODE 2: NUMBER RUSH -->
+        <main id="modeNumber" class="hidden flex-1 flex flex-col gap-3 animate-fade-in">
+            <!-- Status Bar -->
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Find Next</p>
+                    <p id="nextNumDisplay" class="text-2xl font-black text-emerald-400 leading-none">1</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Time</p>
+                    <p id="numTimerDisplay" class="text-2xl font-mono font-black text-white leading-none">0.00s</p>
+                </div>
+            </div>
+
+            <!-- 4x4 Grid -->
+            <div id="numberGrid" class="grid grid-cols-4 gap-2.5 flex-1">
+                <!-- Buttons injected via JS -->
+            </div>
+
+            <button id="restartNumBtn" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-slate-200 transition active:scale-95">
+                ↻ Shuffle New Grid
+            </button>
+        </main>
+
+    </div>
+
+    <!-- Number Rush Completion Modal -->
+    <div id="resultModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-3xl p-6 text-center shadow-2xl animate-fade-in">
+            <div class="text-5xl mb-2">🏆</div>
+            <h3 class="text-2xl font-black text-white">Grid Complete!</h3>
+            <p class="text-slate-400 text-sm mt-1">Your time:</p>
+            <p id="modalTime" class="text-4xl font-mono font-black text-emerald-400 neon-text-green my-2">0.00s</p>
+            <p id="modalRank" class="text-xs font-extrabold uppercase tracking-wider text-sky-400 bg-sky-500/10 border border-sky-500/30 rounded-full py-1 px-3 inline-block mb-5">Fast Hands</p>
+            <div class="flex flex-col gap-2.5">
+                <button id="modalShareBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition active:scale-95">
+                    Share on WhatsApp
+                </button>
+                <button id="modalRetryBtn" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition active:scale-95">
+                    Play Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 px-5 py-2.5 rounded-full font-extrabold text-xs shadow-lg z-50 animate-fade-in">
+        Score copied! Paste it in WhatsApp 🚀
+    </div>
+
+    <script>
+        // --- Storage Keys ---
+        const KEY_COLOR_BEST = 'reflexRush_colorBest';
+        const KEY_NUM_BEST = 'reflexRush_numBest';
+
+        // --- Elements ---
+        const bestColorEl = document.getElementById('bestColorScore');
+        const bestNumEl = document.getElementById('bestNumberScore');
+        const tabColor = document.getElementById('tabColor');
+        const tabNumber = document.getElementById('tabNumber');
+        const modeColor = document.getElementById('modeColor');
+        const modeNumber = document.getElementById('modeNumber');
+        const shareBtn = document.getElementById('shareBtn');
+        const toast = document.getElementById('toast');
+
+        // --- Load Best Scores ---
+        let bestColor = localStorage.getItem(KEY_COLOR_BEST) ? parseInt(localStorage.getItem(KEY_COLOR_BEST)) : null;
+        let bestNum = localStorage.getItem(KEY_NUM_BEST) ? parseFloat(localStorage.getItem(KEY_NUM_BEST)) : null;
+        let currentMode = 'color';
+
+        function updateBestDisplay() {
+            bestColorEl.textContent = bestColor !== null ? `${bestColor} ms` : '-- ms';
+            bestNumEl.textContent = bestNum !== null ? `${bestNum.toFixed(2)} s` : '-- s';
+        }
+        updateBestDisplay();
+
+        // --- Tab Switching ---
+        tabColor.addEventListener('click', () => {
+            currentMode = 'color';
+            modeColor.classList.remove('hidden');
+            modeNumber.classList.add('hidden');
+            tabColor.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-sky-500 text-slate-950 shadow-md';
+            tabNumber.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white';
+        });
+
+        tabNumber.addEventListener('click', () => {
+            currentMode = 'number';
+            modeNumber.classList.remove('hidden');
+            modeColor.classList.add('hidden');
+            tabNumber.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-emerald-500 text-slate-950 shadow-md';
+            tabColor.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-400 hover:text-white';
+            if (document.getElementById('numberGrid').children.length === 0) {
+                initNumberRush();
+            }
+        });
+
+        // --- Toast Helper ---
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        // --- Share Score ---
+        function shareScore() {
+            const url = window.location.href;
+            let text = '';
+            if (currentMode === 'color' && bestColor !== null) {
+                text = `⚡ I hit ${bestColor}ms on Reflex Rush (Color Tap)! Can you beat my reaction speed? Play here: ${url}`;
+            } else if (currentMode === 'number' && bestNum !== null) {
+                text = `🔢 I cleared Number Rush (1-16) in ${bestNum.toFixed(2)}s! Beat my time on Reflex Rush: ${url}`;
+            } else {
+                text = `⚡ Test your reaction speed and brain agility on Reflex Rush! Play now: ${url}`;
+            }
+
+            if (navigator.share) {
+                navigator.share({ title: 'Reflex Rush', text: text }).catch(() => copyFallback(text));
+            } else {
+                copyFallback(text);
+            }
+        }
+
+        function copyFallback(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Score copied! Share it on WhatsApp 🚀');
+            } catch (e) {
+                showToast('Could not copy automatically.');
+            }
+            document.body.removeChild(temp);
+        }
+
+        shareBtn.addEventListener('click', shareScore);
+
+        // ==========================================
+        // MODE 1: COLOR TAP (REACTION TEST)
+        // ==========================================
+        const colorPad = document.getElementById('colorPad');
+        const colorIcon = document.getElementById('colorIcon');
+        const colorTitle = document.getElementById('colorTitle');
+        const colorSub = document.getElementById('colorSub');
+        const colorRankBadge = document.getElementById('colorRankBadge');
+
+        let colorState = 'idle'; // idle | waiting | ready | result | tooSoon
+        let colorTimeout = null;
+        let greenStartTime = 0;
+
+        function getReactionRank(ms) {
+            if (ms < 180) return '⚡ Superhuman';
+            if (ms < 230) return '🔥 Lightning Fast';
+            if (ms < 280) return '🚀 Pro Reflexes';
+            if (ms < 350) return '👍 Average';
+            return '🐢 Sleepy';
+        }
+
+        function setColorPadStyle(bgClass, borderClass, neonClass) {
+            colorPad.className = `flex-1 min-h-[340px] rounded-3xl ${bgClass} border-2 ${borderClass} ${neonClass} flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-colors duration-75`;
+        }
+
+        function startColorTest() {
+            colorState = 'waiting';
+            colorRankBadge.classList.add('hidden');
+            setColorPadStyle('bg-rose-600', 'border-rose-400', 'neon-border-red');
+            colorIcon.textContent = '✋';
+            colorTitle.textContent = 'Wait for Green...';
+            colorSub.textContent = 'Do not tap yet!';
+
+            const delay = Math.floor(Math.random() * 2800) + 1400; // 1.4s to 4.2s
+            colorTimeout = setTimeout(() => {
+                colorState = 'ready';
+                greenStartTime = performance.now();
+                setColorPadStyle('bg-emerald-500', 'border-emerald-300', 'neon-border-green');
+                colorIcon.textContent = '⚡';
+                colorTitle.textContent = 'TAP NOW!';
+                colorSub.textContent = 'Go! Go! Go!';
+            }, delay);
+        }
+
+        colorPad.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (colorState === 'idle' || colorState === 'result' || colorState === 'tooSoon') {
+                startColorTest();
+            } else if (colorState === 'waiting') {
+                clearTimeout(colorTimeout);
+                colorState = 'tooSoon';
+                setColorPadStyle('bg-amber-600', 'border-amber-400', '');
+                colorIcon.textContent = '⚠️';
+                colorTitle.textContent = 'Too Soon!';
+                colorSub.textContent = 'Tap to try again.';
+                colorRankBadge.classList.add('hidden');
+            } else if (colorState === 'ready') {
+                const reactionMs = Math.round(performance.now() - greenStartTime);
+                colorState = 'result';
+                setColorPadStyle('bg-slate-800', 'border-sky-400', 'neon-border-blue');
+                colorIcon.textContent = '⏱️';
+                colorTitle.textContent = `${reactionMs} ms`;
+                
+                let subText = 'Tap anywhere to retry';
+                if (bestColor === null || reactionMs < bestColor) {
+                    bestColor = reactionMs;
+                    localStorage.setItem(KEY_COLOR_BEST, bestColor);
+                    updateBestDisplay();
+                    subText = '🎉 New Best Score! Tap to retry';
+                }
+                colorSub.textContent = subText;
+                colorRankBadge.textContent = getReactionRank(reactionMs);
+                colorRankBadge.classList.remove('hidden');
+            }
+        });
+
+        // ==========================================
+        // MODE 2: NUMBER RUSH (4x4 SPEED GRID)
+        // ==========================================
+        const numberGrid = document.getElementById('numberGrid');
+        const nextNumDisplay = document.getElementById('nextNumDisplay');
+        const numTimerDisplay = document.getElementById('numTimerDisplay');
+        const restartNumBtn = document.getElementById('restartNumBtn');
+        const resultModal = document.getElementById('resultModal');
+        const modalTime = document.getElementById('modalTime');
+        const modalRank = document.getElementById('modalRank');
+        const modalShareBtn = document.getElementById('modalShareBtn');
+        const modalRetryBtn = document.getElementById('modalRetryBtn');
+
+        let nextExpected = 1;
+        let numStartTime = null;
+        let numTimerInterval = null;
+
+        function getNumberRank(sec) {
+            if (sec < 8) return '🧠 Brain Genius';
+            if (sec < 12) return '⚡ Insanely Fast';
+            if (sec < 18) return '🔥 Sharp Eyes';
+            if (sec < 25) return '👍 Solid Run';
+            return '🐢 Keep Practicing';
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function stopNumTimer() {
+            if (numTimerInterval) {
+                clearInterval(numTimerInterval);
+                numTimerInterval = null;
+            }
+        }
+
+        function initNumberRush() {
+            stopNumTimer();
+            nextExpected = 1;
+            numStartTime = null;
+            nextNumDisplay.textContent = '1';
+            numTimerDisplay.textContent = '0.00s';
+            resultModal.classList.add('hidden');
+
+            const nums = shuffle(Array.from({ length: 16 }, (_, i) => i + 1));
+            numberGrid.innerHTML = '';
+
+            nums.forEach((num) => {
+                const btn = document.createElement('button');
+                btn.textContent = num;
+                btn.className = 'grid-btn aspect-square rounded-2xl bg-slate-900 border border-slate-700 text-2xl font-black text-white flex items-center justify-center shadow-md';
+                btn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    handleNumberTap(num, btn);
+                });
+                numberGrid.appendChild(btn);
+            });
+        }
+
+        function handleNumberTap(num, btn) {
+            if (num === nextExpected) {
+                // Start timer on tapping 1
+                if (num === 1 && !numStartTime) {
+                    numStartTime = performance.now();
+                    numTimerInterval = setInterval(() => {
+                        const elapsed = (performance.now() - numStartTime) / 1000;
+                        numTimerDisplay.textContent = `${elapsed.toFixed(2)}s`;
+                    }, 30);
+                }
+
+                // Mark correct
+                btn.classList.remove('bg-slate-900', 'border-slate-700', 'text-white');
+                btn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-400', 'neon-border-green');
+                btn.disabled = true;
+
+                if (nextExpected === 16) {
+                    stopNumTimer();
+                    const totalSec = (performance.now() - numStartTime) / 1000;
+                    numTimerDisplay.textContent = `${totalSec.toFixed(2)}s`;
+                    nextNumDisplay.textContent = '✓';
+
+                    if (bestNum === null || totalSec < bestNum) {
+                        bestNum = totalSec;
+                        localStorage.setItem(KEY_NUM_BEST, bestNum.toFixed(2));
+                        updateBestDisplay();
+                    }
+
+                    modalTime.textContent = `${totalSec.toFixed(2)}s`;
+                    modalRank.textContent = getNumberRank(totalSec);
+                    resultModal.classList.remove('hidden');
+                } else {
+                    nextExpected++;
+                    nextNumDisplay.textContent = nextExpected;
+                }
+            } else if (num > nextExpected) {
+                // Wrong tap feedback
+                btn.classList.add('bg-rose-600/30', 'border-rose-500', 'shake');
+                setTimeout(() => {
+                    btn.classList.remove('bg-rose-600/30', 'border-rose-500', 'shake');
+                }, 250);
+            }
+        }
+
+        restartNumBtn.addEventListener('click', initNumberRush);
+        modalRetryBtn.addEventListener('click', initNumberRush);
+        modalShareBtn.addEventListener('click', shareScore);
+    </script>
+</body>
+</html>
